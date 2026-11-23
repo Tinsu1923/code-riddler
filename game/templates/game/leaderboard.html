@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Leaderboard · Code Riddler{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">THE COMMUNITY SCOREBOARD</p>
+    <h1>{% if slot %}Weekly leaderboard{% else %}Solve Mode leaderboard{% endif %}<span class="dot">.</span></h1>
+    <p class="lede">{% if slot %}Scores for completed entries in {{ slot.challenge.title }} (week of {{ slot.week_start }}).{% else %}All-time points earned in Solve Mode.{% endif %}</p>
+  </div>
+  <a class="button" href="{% url 'browse' %}">Solve a challenge →</a>
+</div>
+
+<section class="panel">
+  <p>Equal points share the same rank. Your row is highlighted.</p>
+  <div style="overflow-x: auto;">
+    <table style="width: 100%; border-collapse: collapse; text-align: left;">
+      <caption class="fine" style="text-align: left; padding: 12px 0;">
+        {{ rows|length }} player{{ rows|length|pluralize }} with at least one attempt.
+        {% if slot %}Scores include the weekly speed bonus.{% else %}Points include earned points from unfinished practice attempts.{% endif %}
+      </caption>
+      <thead>
+        <tr style="border-bottom: 2px solid #e5e8ef;">
+          <th scope="col" style="padding: 14px;">Rank</th>
+          <th scope="col" style="padding: 14px;">Player</th>
+          <th scope="col" style="padding: 14px;">Points</th>
+          <th scope="col" style="padding: 14px;">Unique riddles solved</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr style="border-bottom: 1px solid #e5e8ef;{% if row.user_id == user.pk %} background: #eef0ff;{% endif %}">
+            <td style="padding: 14px;">#{{ row.rank }}</td>
+            <th scope="row" style="padding: 14px;">
+              {{ row.name }}
+              {% if row.user_id == user.pk %}<span class="pill">You</span>{% endif %}
+            </th>
+            <td style="padding: 14px;"><strong>{{ row.points }}</strong></td>
+            <td style="padding: 14px;">{{ row.solved }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" style="padding: 28px;">
+            No attempts yet. Start a challenge to join the leaderboard.
+          </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="fine">Scores update when you refresh this page. Revealed answers do not count as solved.</p>
+</section>
+{% endblock %}

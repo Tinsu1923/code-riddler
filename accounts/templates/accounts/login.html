@@ -1,0 +1,18 @@
+{% extends 'base.html' %}{% load static %}{% block title %}Sign in · Code Riddler{% endblock %}
+{% block content %}<div class="login-grid"><section><p class="eyebrow">A LITTLE LOGIC GOES A LONG WAY</p><h1>Read it.<br>Reason it.<br><em>Riddle it.</em></h1><p class="lede">A playground for curious programmers. Build a challenge, untangle a loop, and learn something along the way.</p><div class="code-card"><span class="code-caption">YOUR NEXT SMALL WIN</span><pre>total = 0
+for n in range(4):
+    total += n
+
+print(total)  <span class="accent"># your move</span></pre></div></section>
+<section class="panel login-panel"><p class="eyebrow">WELCOME TO CODE RIDDLER</p><h2>Your next challenge starts here.</h2><p>Sign in to save your progress and create puzzles of your own.</p>
+<form hidden>{% csrf_token %}</form>{% if configured %}<button id="google-login" class="wide">Continue with Google</button><button id="facebook-login" class="secondary wide space-top">Continue with Facebook</button>
+<button id="twitter-login" class="secondary wide space-top">Continue with Twitter</button>
+<form id="email-login" class="space-top">
+  <label for="login-email">Email</label><input id="login-email" type="email" required autocomplete="email">
+  <label for="login-password">Password</label><input id="login-password" type="password" required autocomplete="current-password">
+  <div class="actions"><button name="action" value="signin">Sign in</button><button class="secondary" name="action" value="register">Create account</button></div>
+</form>
+<p id="login-status" role="status" aria-live="polite"></p>{% else %}<p class="notice">Google login isn’t configured yet. Follow the Firebase setup in the README.</p>{% endif %}
+{% if local_login %}<div class="divider"></div><p class="muted">Working locally?</p><a class="button secondary wide" href="/dev-login/">Use development login</a><p class="fine">Use the account you created with <code>createsuperuser</code>.</p>{% endif %}</section></div>
+{{ firebase_config|json_script:'firebase-config' }}{% endblock %}
+{% block scripts %}{% if configured %}<script type="module" src="{% static 'firebase-login.js' %}"></script>{% endif %}{% endblock %}

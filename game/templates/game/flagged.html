@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="panel narrow">
+  <h1>Submission held for review</h1>
+  <p>Screening flagged the following categories: {{ flag.categories|join:", " }}.</p>
+  <p>Status: {{ flag.get_status_display }}.</p>
+  {% if flag.status == "flagged" %}
+  <form method="post" action="{% url 'review_flag' flag.pk %}">
+    {% csrf_token %}
+    <button>Request review</button>
+  </form>
+  {% endif %}
+  <p>If approved, resubmit the same text to publish it.</p>
+</section>
+{% endblock %}

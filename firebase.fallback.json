@@ -1,0 +1,9 @@
+{
+  "hosting": {
+    "public": "hosting-fallback",
+    "ignore": ["**/.*"],
+    "rewrites": [
+      {"source": "**", "run": {"serviceId": "code-riddler-api", "region": "us-central1"}}
+    ]
+  }
+}

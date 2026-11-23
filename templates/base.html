@@ -1,0 +1,59 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>{% block title %}Code Riddler{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'app.css' %}">
+</head>
+
+<body>
+  <header class="topbar">
+    <a class="brand" href="{% url 'home' %}">
+      <span class="brand-icon">{?}</span>
+      Code Riddler
+    </a>
+
+    {% if user.is_authenticated %}
+      <nav aria-label="Main navigation">
+        <a href="{% url 'profile' %}">My profile</a>
+        <a href="{% url 'browse' %}">Explore</a>
+        <a href="{% url 'weekly' %}">This week</a>
+        <a href="{% url 'leaderboard' %}">Leaderboard</a>
+
+        <a class="button small" href="{% url 'create_challenge' %}">
+          + Create
+        </a>
+
+        <form action="{% url 'logout' %}" method="post">
+          {% csrf_token %}
+          <button class="text-button" type="submit">Sign out</button>
+        </form>
+      </nav>
+    {% endif %}
+  </header>
+
+  <main>
+    {% if messages %}
+      <div aria-live="polite">
+        {% for message in messages %}
+          <div class="notice {{ message.tags }}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    CODE RIDDLER
+    <span>Small puzzles. Better instincts.</span>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

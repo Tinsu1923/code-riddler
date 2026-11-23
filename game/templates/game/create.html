@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% load static %}{% block title %}Create · Code Riddler{% endblock %}{% block content %}<a class="back" href="{% url 'browse' %}">← Explore</a><div class="page-heading"><div><p class="eyebrow">SHARE AN AHA MOMENT</p><h1>{% if editing %}Edit challenge{% else %}Build a challenge{% endif %}<span class="dot">.</span></h1><p>One to ten riddles. Your code is displayed as text, never executed.</p></div></div>
+{% if preview %}
+<section class="panel">
+  <h2>Preview</h2>
+  {% for item in preview %}<h3>{{ item.question }}</h3><pre>{{ item.code }}</pre>{% endfor %}
+</section>
+{% endif %}
+<form method="post" class="editor">{% csrf_token %}<section class="panel"><h2>The big picture</h2>{{ form.as_p }}</section><div id="riddle-forms">{{ riddles.management_form }}{{ riddles.non_form_errors }}{% for riddle in riddles %}<section class="panel space-top riddle-form"><p class="eyebrow">RIDDLE {{ forloop.counter }}</p>{{ riddle.as_p }}</section>{% endfor %}</div><div class="actions"><button id="add-riddle" type="button" class="secondary">+ Add another riddle</button><button type="submit" name="intent" value="preview" class="secondary">Preview</button><button type="submit" name="intent" value="publish">{% if editing %}Save changes{% else %}Publish challenge{% endif %}</button></div><p class="fine">Editing a challenge updates the riddles for new attempts. Existing attempts keep their original riddles.</p></form>
+<template id="empty-riddle"><section class="panel space-top riddle-form"><p class="eyebrow">NEXT RIDDLE</p>{{ riddles.empty_form.as_p }}</section></template>{% endblock %}{% block scripts %}<script src="{% static 'create.js' %}"></script>{% endblock %}

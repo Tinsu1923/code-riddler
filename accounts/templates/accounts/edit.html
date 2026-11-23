@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<a class="back" href="{% url 'profile' %}">← My profile</a><section class="panel narrow"><p class="eyebrow">MAKE IT YOURS</p><h1>Edit profile.</h1><form method="post">{% csrf_token %}{{ form.as_p }}<p class="fine">Your account identity and email cannot be changed here.</p><button>Save changes</button></form></section>{% endblock %}
