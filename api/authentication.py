@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 from firebase_admin import auth, exceptions
 from google.auth.exceptions import GoogleAuthError
@@ -28,7 +29,7 @@ class FirebaseAuthentication(BaseAuthentication):
         except (ImproperlyConfigured, GoogleAuthError, OSError, ValueError) as exc:
             raise FirebaseUnavailable() from exc
         try:
-            claims = auth.verify_id_token(parts[1].decode("ascii"), app=app, check_revoked=True)
+            claims = auth.verify_id_token(parts[1].decode("ascii"), app=app, check_revoked=settings.FIREBASE_CHECK_REVOKED)
         except (auth.InvalidIdTokenError, auth.RevokedIdTokenError, auth.UserDisabledError,
                 auth.UserNotFoundError, ValueError) as exc:
             raise AuthenticationFailed("Firebase token is invalid or expired.") from exc

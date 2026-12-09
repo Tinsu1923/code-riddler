@@ -29,6 +29,36 @@ Remove-Item Env:CONTENT_SCREENING_ENABLED, Env:DJANGO_DEBUG
 
 The test suite uses Django's test database. Firebase token verification and Google Cloud moderation are mocked in integration tests.
 
+## Run the full app (backend + React frontend) on Windows
+
+This is the setup for a local demo. You need Python 3.12 or 3.13 and Node.js 20.19+.
+
+**Terminal 1, backend**, from the folder containing `manage.py`:
+
+```powershell
+py -3.13 -m venv .venv_core
+.\.venv_core\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env
+```
+
+Edit `.env`: set `DJANGO_SECRET_KEY` to any long random string, `DJANGO_DEBUG=true`, `FIREBASE_PROJECT_ID=code-riddler`, `CONTENT_SCREENING_ENABLED=false`, and `FIREBASE_CHECK_REVOKED=false` (this lets Django verify logins without a service-account key). Then:
+
+```powershell
+.\.venv_core\Scripts\python.exe manage.py migrate
+.\.venv_core\Scripts\python.exe manage.py seed_demo
+.\.venv_core\Scripts\python.exe manage.py runserver
+```
+
+**Terminal 2, frontend:**
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173 (use `localhost`, not `127.0.0.1`) and sign in. See `frontend/README.md` for details.
+
 ## Run this merged copy separately
 
 Extract to a new location and open PowerShell in the extracted folder containing
