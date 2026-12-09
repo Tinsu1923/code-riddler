@@ -9,3 +9,14 @@ button:disabled{opacity:.55;cursor:not-allowed;filter:none}
 textarea.code{font-family:ui-monospace,Consolas,monospace;min-height:140px}
 pre code{font-family:ui-monospace,Consolas,monospace}
 tr.you td{background:#fff7e0;font-weight:600}
+/* Router links: nav links look like the sidebar buttons, .button links look like buttons */
+aside nav{display:flex;flex-direction:column;gap:10px}
+aside nav a{color:white;text-decoration:none;padding:10px 15px;border-radius:5px;font-weight:600}
+aside nav a:hover{background:#1d3a5c}
+aside nav a.active{background:#c8102e}
+a.button{display:inline-block;background:#c8102e;color:white;border:1px solid transparent;border-radius:5px;padding:10px 15px;font-weight:600;text-decoration:none}
+a.button:hover{filter:brightness(.92)}
+a.button.secondary{background:white;color:#003a63;border-color:#c5d1df}
+a:focus-visible{outline:3px solid #4785bc;outline-offset:2px}
+.crash{margin:60px auto;max-width:600px;text-align:center}
+@media(max-width:800px){aside nav{flex-direction:row;flex-wrap:wrap}}

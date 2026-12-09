@@ -18,15 +18,42 @@ Requires Node.js 20.19+ or 22.12+.
 
 During development Vite forwards every `/api/...` request to Django at `http://127.0.0.1:8000` (see `vite.config.js`), so no CORS setup is needed.
 
-## Files
+## How it's built
 
-| File | Purpose |
+| Folder / file | What it holds |
 |---|---|
-| `src/firebase.js` | Firebase config (the team's `code-riddler` web app) and sign-in helpers |
+| `src/main.jsx` | Entry point: `StrictMode` → `ErrorBoundary` → `BrowserRouter` → `AuthProvider` → `App` |
+| `src/App.jsx` | All routes (React Router). Every page except `/login` sits behind `ProtectedRoute` |
+| `src/pages/` | One component per screen: `LoginPage`, `HomePage`, `BrowsePage`, `PlayPage`, `CreatePage`, `PreviewPage`, `MyChallengesPage`, `LeaderboardPage`, `ProfilePage`, `NotFoundPage` |
+| `src/components/` | Reusable pieces: `Layout` (header + `NavLink` sidebar + `Outlet`), `ProtectedRoute`, `ErrorBoundary`, `ChallengeCard`, `RiddleFields`, and small UI parts in `ui.jsx` |
+| `src/context/` | `AuthContext` (`useAuth()`: Firebase user + Django profile, shared app-wide) and `DraftContext` (`useDraft()`: the challenge being written, shared by Create/Edit/Preview) |
+| `src/hooks/` | Custom hooks: `useApiData` (load data, track loading/error, ignore stale responses) and `useAsyncAction` (busy/error state for buttons) |
 | `src/api.js` | `apiFetch` plus one function per API route; sends the Firebase ID token on every call |
-| `src/data.js` | Topics and difficulties the backend accepts; converts the create form to the API's JSON |
-| `src/App.jsx` | Screens: Login, Home, Solve, Create/Preview, My Challenges, Leaderboard, Profile |
-| `src/style.css` | Styles from the UI/UX wireframes |
+| `src/firebase.js` | Firebase config (the team's `code-riddler` web app) and sign-in helpers |
+| `src/data.js` | Topics and difficulties the backend accepts; converts the form to the API's JSON |
+
+### Routes
+
+| URL | Page |
+|---|---|
+| `/login` | Sign in or create an account (email, Google, Facebook, X) |
+| `/` | Home: stats, weekly challenge, recent challenges |
+| `/solve?topic=&difficulty=&page=` | Browse; filters live in the URL so reload and Back keep them |
+| `/solve/:challengeId` | Play a challenge (starts or resumes an attempt) |
+| `/weekly/:weeklyId` | Play this week's featured challenge |
+| `/create`, `/create/preview` | Write a challenge, check it on the server, publish |
+| `/challenges/:id/edit` | Edit a challenge you own |
+| `/my-challenges` | Your challenges, creator stats, delete |
+| `/leaderboard?scope=weekly` | All-time or weekly rankings |
+| `/profile` | Stats, badges, edit profile, sign out |
+
+## Tests
+
+```powershell
+npm test
+```
+
+Vitest + React Testing Library render the real components with Firebase and the API mocked: protected routing, sign-in buttons, URL-driven filters, the full solve flow (hint, wrong answer, correct answer, completion), create → server preview → publish with the exact API payload, server validation errors, and the leaderboard. GitHub Actions runs them on every push.
 
 The Firebase web config is public by design. To point at a different Firebase project, set `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID` and `VITE_FIREBASE_APP_ID` in `frontend/.env`.
 
