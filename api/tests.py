@@ -31,6 +31,7 @@ class APITests(TestCase):
         self.assertEqual(result.status_code, 201, result.data)
         return result.data["id"]
 
+    @override_settings(FIREBASE_CHECK_REVOKED=True)
     def test_firebase_bearer_reuses_profile(self):
         self.client.force_authenticate(None)
         self.assertEqual(self.client.get("/api/profile/").status_code, 401)
@@ -120,3 +121,17 @@ class APITests(TestCase):
         rows = self.client.get(f"/api/weekly/{slot.pk}/leaderboard/").data["results"]
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["points"], 23)
+
+
+@override_settings(CONTENT_SCREENING_ENABLED=False, FIREBASE_CHECK_REVOKED=False)
+class LocalTokenCheckTests(TestCase):
+    """FIREBASE_CHECK_REVOKED=false skips the Admin revocation lookup for a keyless local demo."""
+
+    @patch("api.authentication.get_firebase_app")
+    @patch("api.authentication.auth.verify_id_token")
+    def test_revocation_lookup_can_be_disabled(self, verify, app):
+        verify.return_value = {"uid": "local-demo-uid", "email": "demo@example.com"}
+        client = APIClient()
+        client.credentials(HTTP_AUTHORIZATION="Bearer token")
+        self.assertEqual(client.get("/api/profile/").status_code, 200)
+        self.assertFalse(verify.call_args.kwargs["check_revoked"])

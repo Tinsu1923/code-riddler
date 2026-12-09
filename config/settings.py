@@ -50,6 +50,10 @@ FIREBASE_WEB_CONFIG = {"apiKey": os.getenv("FIREBASE_API_KEY", ""),
 
 SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin-allow-popups"
 CONTENT_SCREENING_ENABLED = os.getenv("CONTENT_SCREENING_ENABLED", "true").lower() == "true"
+# Checking for revoked sessions calls Firebase Admin and needs service-account or
+# Application Default credentials. Set to false to verify ID tokens with only the
+# project ID (signature, expiry, audience), e.g. for a local demo without a key.
+FIREBASE_CHECK_REVOKED = os.getenv("FIREBASE_CHECK_REVOKED", "true").lower() == "true"
 MODERATION_THRESHOLD = float(os.getenv("MODERATION_THRESHOLD", "0.8"))
 if os.getenv("DATABASE_URL"):
     import dj_database_url
